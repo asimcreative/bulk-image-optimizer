@@ -120,7 +120,7 @@ bulk-image-optimizer ./product-photos --format webp --max-width 2048 --quality 8
   +---------------+---------------+
 ```
 
-> The run above used generated test images. Real savings depend entirely on
+> The run above used synthetic test images. Real savings depend entirely on
 > your source files: oversized camera JPEGs and PNG photos shrink a lot,
 > images that were already exported for the web shrink little (see
 > `--skip-larger`).
@@ -211,7 +211,7 @@ GPS data in public files. 2048 px is plenty for zoom on most themes:
 bio ./product-photos --format webp --max-width 2048 --max-height 2048
 ```
 
-**WordPress / WooCommerce media library.** WordPress generates its own
+**WordPress / WooCommerce media library.** WordPress creates its own
 thumbnail sizes from whatever you upload and, since 5.3, scales anything over
 2560 px down anyway. Doing that before upload saves bandwidth and server CPU:
 
@@ -385,7 +385,7 @@ npm install
 npm test
 ```
 
-Tests use the built-in `node --test` runner. They generate small images with
+Tests use the built-in `node --test` runner. They create small images with
 sharp in a temporary folder at test time, so there are no binary fixtures in
 the repository.
 

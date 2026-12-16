@@ -11,7 +11,7 @@ export async function tempDir(t) {
 }
 
 /**
- * Writes a generated image to `file`.
+ * Writes a synthetic image to `file`.
  * @param {string} file
  * @param {object} o
  * @param {number} o.width

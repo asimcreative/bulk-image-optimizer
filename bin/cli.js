@@ -1,11 +1,18 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { optimize } from '../src/optimize.js';
 import { normalizeOptions, parseCliArgs, UsageError } from '../src/options.js';
 import { describeOptions, formatFileLine, formatSummary } from '../src/report.js';
 
 /** Exit codes (documented in the README). */
 const EXIT = { OK: 0, FILE_ERRORS: 1, USAGE: 2, INTERNAL: 3 };
+
+/** Shows a path relative to the working directory when it is below it. */
+function displayPath(p) {
+  const rel = path.relative(process.cwd(), p);
+  return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : p;
+}
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
@@ -89,10 +96,10 @@ async function main(argv) {
     out(JSON.stringify(report, null, 2));
   } else {
     if (report.totals.files === 0) {
-      out(`No images found in ${report.input}`);
+      out(`No images found in ${displayPath(report.input)}`);
     } else {
       out();
-      out(`  ${report.dryRun ? 'DRY RUN, nothing was written' : `Output: ${report.output}`}`);
+      out(`  ${report.dryRun ? 'DRY RUN, nothing was written' : `Output: ${displayPath(report.output)}`}`);
       out(`  ${describeOptions(report.options)}`);
       out(formatSummary(report));
     }

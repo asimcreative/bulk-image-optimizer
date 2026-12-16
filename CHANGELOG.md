@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
+project uses [Semantic Versioning](https://semver.org/).
+
+## 1.0.0 - 2026-12-16
+
+First public release.
+
+### Added
+
+- `bulk-image-optimizer` CLI (alias `bio`) that processes a folder recursively
+  or a single file and mirrors the folder structure into a separate output
+  folder.
+- Formats: WebP, AVIF, JPEG (mozjpeg), PNG, or keep the original format.
+- `--max-width` / `--max-height` fit-inside resizing that never upscales.
+- `--square <px>` canvas with `--background` colour (including `transparent`)
+  for marketplace listings, without enlarging small images.
+- Metadata stripping on by default, with EXIF orientation applied first;
+  `--no-strip` to keep it.
+- `--suffix`, `--concurrency`, `--dry-run`, `--skip-larger`, `--include-gif`
+  (first frame), `--quiet` and `--json`.
+- `--in-place` mode guarded by a mandatory `--yes`.
+- Atomic writes through a temporary file and rename.
+- Deterministic renaming when two sources would map to the same output name.
+- Animated WebP files are skipped instead of being flattened to one frame.
+- Summary table and documented exit codes (0, 1, 2, 3).
+- `optimize()` and `transform()` exported for use as a library.

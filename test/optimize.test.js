@@ -230,3 +230,23 @@ test('an empty folder produces an empty report', async (t) => {
   assert.equal(report.totals.files, 0);
   assert.equal(report.totals.savedPercent, 0);
 });
+
+test('animated WebP files are skipped instead of losing frames', async (t) => {
+  const { default: sharp } = await import('sharp');
+  const root = await tempDir(t);
+  const input = path.join(root, 'in');
+  const frame = (background) => sharp({ create: { width: 20, height: 20, channels: 3, background } }).png().toBuffer();
+  const animated = await sharp([await frame('red'), await frame('blue')], { join: { animated: true } })
+    .webp()
+    .toBuffer();
+  await makeImage(path.join(input, 'still.webp'), { width: 20, height: 20 });
+  await writeFile(path.join(input, 'spinner.webp'), animated);
+
+  const out = path.join(root, 'out');
+  const report = await optimize({ input, out });
+  const spinner = report.files.find((f) => f.source === 'spinner.webp');
+  assert.equal(spinner.status, 'skipped');
+  assert.match(spinner.reason, /animated/);
+  assert.equal(report.totals.skipped, 1);
+  assert.deepEqual(await listFiles(out), ['still.webp']);
+});

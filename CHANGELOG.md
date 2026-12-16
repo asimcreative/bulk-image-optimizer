@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Fixed
+
+- README install commands used `npx bulk-image-optimizer` and
+  `npm install -g bulk-image-optimizer`, which fail because the package is not
+  on npm. They now install from GitHub
+  (`npx github:asimcreative/bulk-image-optimizer`,
+  `npm install -g github:asimcreative/bulk-image-optimizer`), and the library
+  section shows `npm install github:asimcreative/bulk-image-optimizer`.
+
+### Changed
+
+- Replaced the static "tests" badge with a plain line on how to run the tests.
+
 ## 1.0.0 - 2026-12-16
 
 First public release.

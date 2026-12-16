@@ -7,13 +7,14 @@ folder, originals untouched.**
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20.9+](https://img.shields.io/badge/node-%3E%3D20.9-339933?logo=node.js&logoColor=white)
 ![Powered by sharp](https://img.shields.io/badge/powered%20by-sharp-99CC00)
-![Tests: node --test](https://img.shields.io/badge/tests-node%20--test-brightgreen)
 
 Phone photos straight out of a camera roll are 3-6 MB each, 4000 px wide,
 carry GPS coordinates in their EXIF data and are sometimes sideways. Uploading
 a folder of them to a store slows down the admin, wastes storage on
 WordPress hosting and ships location data to the public. This tool fixes the
 whole folder before upload.
+
+Run the tests with `npm test`.
 
 - **Recursive**: processes a whole folder tree (`.jpg`, `.jpeg`, `.png`,
   `.webp`, `.avif`, optionally `.gif`) and writes to a separate folder with
@@ -63,19 +64,24 @@ One runtime dependency: [sharp](https://sharp.pixelplumbing.com/) (libvips).
 
 ## Install
 
+Not on npm yet, so npm installs it straight from GitHub.
+
 Run it without installing:
 
 ```bash
-npx bulk-image-optimizer ./product-photos --format webp
+npx github:asimcreative/bulk-image-optimizer ./product-photos --format webp
 ```
 
 Or install it globally to get the `bulk-image-optimizer` command and its short
 alias `bio`:
 
 ```bash
-npm install -g bulk-image-optimizer
+npm install -g github:asimcreative/bulk-image-optimizer
 bio ./product-photos --format webp
 ```
+
+Add a tag to pin a release, for example
+`npm install -g github:asimcreative/bulk-image-optimizer#v1.0.1`.
 
 From a clone of this repository:
 
@@ -328,7 +334,8 @@ Per-file fields: `status` is `optimized`, `kept`, `skipped` or `failed`;
 
 ## Library use
 
-The CLI is a thin wrapper around an `optimize()` function:
+The CLI is a thin wrapper around an `optimize()` function. Add the package to
+a project with `npm install github:asimcreative/bulk-image-optimizer`, then:
 
 ```js
 import { optimize } from 'bulk-image-optimizer';

@@ -5,20 +5,22 @@ import { DEFAULT_QUALITY } from './options.js';
 export const EXTENSION_FOR = { jpeg: '.jpg', png: '.png', webp: '.webp', avif: '.avif' };
 
 /**
- * Maps the format reported by sharp's metadata() to the format we encode
- * when --format original is used. GIF has no good lossy encoder, so a
- * first-frame GIF is written as PNG.
+ * Output format used for --format original, based on the file extension so
+ * the written file always matches its name. GIF has no good lossy encoder,
+ * so a first-frame GIF is written as PNG.
  */
-export function sourceToOutputFormat(sourceFormat, compression) {
-  switch (sourceFormat) {
-    case 'jpeg':
-    case 'png':
-    case 'webp':
-      return sourceFormat;
-    case 'heif':
-      return compression === 'av1' ? 'avif' : null;
-    case 'gif':
+export function formatForExtension(ext) {
+  switch (ext.toLowerCase()) {
+    case '.jpg':
+    case '.jpeg':
+      return 'jpeg';
+    case '.png':
+    case '.gif':
       return 'png';
+    case '.webp':
+      return 'webp';
+    case '.avif':
+      return 'avif';
     default:
       return null;
   }

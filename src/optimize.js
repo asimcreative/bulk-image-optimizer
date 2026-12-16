@@ -86,8 +86,8 @@ const toPosix = (p) => (p == null ? p : p.split(path.sep).join('/'));
 
 async function processOne(job, opts, outRoot) {
   const record = {
-    source: job.relative,
-    output: job.outputRelative,
+    source: toPosix(job.relative),
+    output: toPosix(job.outputRelative),
     status: 'optimized',
     before: 0,
     after: 0,
@@ -121,9 +121,9 @@ async function processOne(job, opts, outRoot) {
       record.height = meta.height;
       record.reason = `output was not smaller (${result.data.length} bytes)`;
       if (opts.inPlace) {
-        record.output = job.relative; // original left untouched
+        record.output = toPosix(job.relative); // original left untouched
       } else {
-        record.output = job.keptRelative;
+        record.output = toPosix(job.keptRelative);
         if (!opts.dryRun) await copyAtomic(job.absolute, path.join(outRoot, job.keptRelative));
       }
       return record;
@@ -193,10 +193,6 @@ export async function optimize(options, hooks = {}) {
     return record;
   });
 
-  for (const r of records) {
-    r.source = toPosix(r.source);
-    r.output = toPosix(r.output);
-  }
   return buildReport(records, opts, outRoot, Date.now() - started);
 }
 

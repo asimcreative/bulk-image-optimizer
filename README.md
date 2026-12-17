@@ -80,7 +80,7 @@ bio ./product-photos --format webp
 ```
 
 Add a tag to pin a release, for example
-`npm install -g github:asimcreative/bulk-image-optimizer#v1.0.1`.
+`npm install -g github:asimcreative/bulk-image-optimizer#v1.0.2`.
 
 From a clone of this repository:
 

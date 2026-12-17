@@ -4,6 +4,7 @@
 up to Shopify, WordPress or WooCommerce. One command, a mirrored output
 folder, originals untouched.**
 
+[![CI](https://github.com/asimcreative/bulk-image-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/bulk-image-optimizer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20.9+](https://img.shields.io/badge/node-%3E%3D20.9-339933?logo=node.js&logoColor=white)
 ![Powered by sharp](https://img.shields.io/badge/powered%20by-sharp-99CC00)
@@ -13,8 +14,6 @@ carry GPS coordinates in their EXIF data and are sometimes sideways. Uploading
 a folder of them to a store slows down the admin, wastes storage on
 WordPress hosting and ships location data to the public. This tool fixes the
 whole folder before upload.
-
-Run the tests with `npm test`.
 
 - **Recursive**: processes a whole folder tree (`.jpg`, `.jpeg`, `.png`,
   `.webp`, `.avif`, optionally `.gif`) and writes to a separate folder with

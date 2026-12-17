@@ -1,40 +1,22 @@
 # bulk-image-optimizer
 
-**Batch-compress, resize and convert product and blog images before they go
-up to Shopify, WordPress or WooCommerce. One command, a mirrored output
-folder, originals untouched.**
+**Batch-compress, resize and convert product and blog images before they go up to Shopify, WordPress or WooCommerce. One command, a mirrored output folder, originals untouched.**
 
-[![CI](https://github.com/asimcreative/bulk-image-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/bulk-image-optimizer/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/asimcreative/bulk-image-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/bulk-image-optimizer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20.9+](https://img.shields.io/badge/node-%3E%3D20.9-339933?logo=node.js&logoColor=white)
 ![Powered by sharp](https://img.shields.io/badge/powered%20by-sharp-99CC00)
 
-Phone photos straight out of a camera roll are 3-6 MB each, 4000 px wide,
-carry GPS coordinates in their EXIF data and are sometimes sideways. Uploading
-a folder of them to a store slows down the admin, wastes storage on
-WordPress hosting and ships location data to the public. This tool fixes the
-whole folder before upload.
+Phone photos straight out of a camera roll are 3-6 MB each, 4000 px wide, carry GPS coordinates in their EXIF data and are sometimes sideways. Uploading a folder of them to a store slows down the admin, wastes storage on WordPress hosting and ships location data to the public. This tool fixes the whole folder before upload.
 
-- **Recursive**: processes a whole folder tree (`.jpg`, `.jpeg`, `.png`,
-  `.webp`, `.avif`, optionally `.gif`) and writes to a separate folder with
-  the **same sub-folder structure**.
-- **Safe by default**: never writes into the input folder. `--in-place` exists
-  but refuses to run without `--yes`.
+- **Recursive**: processes a whole folder tree (`.jpg`, `.jpeg`, `.png`, `.webp`, `.avif`, optionally `.gif`) and writes to a separate folder with the **same sub-folder structure**.
+- **Safe by default**: never writes into the input folder. `--in-place` exists but refuses to run without `--yes`.
 - **Convert**: `--format webp | avif | jpeg | png | original`.
-- **Resize without upscaling**: `--max-width` / `--max-height` fit the image
-  inside the box; small images are left at their size.
-- **Marketplace squares**: `--square 1000` centres the product on a
-  1000 x 1000 canvas with a background colour of your choice, again without
-  enlarging small images.
-- **Strips metadata** (EXIF, GPS, XMP) by default, after baking the EXIF
-  orientation into the pixels, so nothing ends up sideways.
-- **`--skip-larger`**: keeps the original when re-encoding would make the file
-  bigger (already well-compressed files).
-- **`--dry-run`**: encodes in memory and reports the expected savings, writes
-  nothing.
-- **Parallel** (`--concurrency`), **atomic writes** (no half-written files if
-  you press Ctrl+C), a **summary table**, a **`--json` report** for scripts and
-  **documented exit codes**.
+- **Resize without upscaling**: `--max-width` / `--max-height` fit the image inside the box; small images are left at their size.
+- **Marketplace squares**: `--square 1000` centres the product on a 1000 x 1000 canvas with a background colour of your choice, again without enlarging small images.
+- **Strips metadata** (EXIF, GPS, XMP) by default, after baking the EXIF orientation into the pixels, so nothing ends up sideways.
+- **`--skip-larger`**: keeps the original when re-encoding would make the file bigger (already well-compressed files).
+- **`--dry-run`**: encodes in memory and reports the expected savings, writes nothing.
+- **Parallel** (`--concurrency`), **atomic writes** (no half-written files if you press Ctrl+C), a **summary table**, a **`--json` report** for scripts and **documented exit codes**.
 
 One runtime dependency: [sharp](https://sharp.pixelplumbing.com/) (libvips).
 
@@ -58,8 +40,7 @@ One runtime dependency: [sharp](https://sharp.pixelplumbing.com/) (libvips).
 ## Requirements
 
 - Node.js **20.9 or newer** (required by sharp 0.35).
-- Windows, macOS or Linux on x64 or arm64. sharp ships prebuilt binaries, so
-  there is nothing to compile.
+- Windows, macOS or Linux on x64 or arm64. sharp ships prebuilt binaries, so there is nothing to compile.
 
 ## Install
 
@@ -71,16 +52,14 @@ Run it without installing:
 npx github:asimcreative/bulk-image-optimizer ./product-photos --format webp
 ```
 
-Or install it globally to get the `bulk-image-optimizer` command and its short
-alias `bio`:
+Or install it globally to get the `bulk-image-optimizer` command and its short alias `bio`:
 
 ```bash
 npm install -g github:asimcreative/bulk-image-optimizer
 bio ./product-photos --format webp
 ```
 
-Add a tag to pin a release, for example
-`npm install -g github:asimcreative/bulk-image-optimizer#v1.0.2`.
+Add a tag to pin a release, for example `npm install -g github:asimcreative/bulk-image-optimizer#v1.0.2`.
 
 From a clone of this repository:
 
@@ -125,10 +104,7 @@ bulk-image-optimizer ./product-photos --format webp --max-width 2048 --quality 8
   +---------------+---------------+
 ```
 
-> The run above used synthetic test images. Real savings depend entirely on
-> your source files: oversized camera JPEGs and PNG photos shrink a lot,
-> images that were already exported for the web shrink little (see
-> `--skip-larger`).
+> The run above used synthetic test images. Real savings depend entirely on your source files: oversized camera JPEGs and PNG photos shrink a lot, images that were already exported for the web shrink little (see `--skip-larger`).
 
 The resulting tree mirrors the input:
 
@@ -181,51 +157,35 @@ For every image the pipeline is:
 
 1. **Read** the file into memory (so `--in-place` can safely replace it).
 2. **Auto-orient**: apply the EXIF orientation tag to the pixels.
-3. **Resize**: fit inside `--max-width` x `--max-height`, or inside the
-   `--square` box. The scale factor is capped at 1, so nothing is enlarged.
-4. **Square canvas** (with `--square`): pad evenly on both sides with
-   `--background` to reach exactly `px x px`.
-5. **Flatten** transparency onto `--background` when the output is JPEG
-   (white when the background is `transparent`).
-6. **Encode**: mozjpeg for JPEG, libwebp, libaom AVIF, or PNG at compression
-   level 9. Metadata is dropped unless `--no-strip`.
-7. **Write** to a temporary file next to the destination and rename it into
-   place, so an interrupted run never leaves a truncated image.
+3. **Resize**: fit inside `--max-width` x `--max-height`, or inside the `--square` box. The scale factor is capped at 1, so nothing is enlarged.
+4. **Square canvas** (with `--square`): pad evenly on both sides with `--background` to reach exactly `px x px`.
+5. **Flatten** transparency onto `--background` when the output is JPEG (white when the background is `transparent`).
+6. **Encode**: mozjpeg for JPEG, libwebp, libaom AVIF, or PNG at compression level 9. Metadata is dropped unless `--no-strip`.
+7. **Write** to a temporary file next to the destination and rename it into place, so an interrupted run never leaves a truncated image.
 
 Other rules worth knowing:
 
-- Hidden files and folders (names starting with `.`) and `node_modules` are
-  skipped.
-- If `--out` is inside the input folder, it is excluded from the scan, so
-  running twice does not re-compress your output.
-- With `--format original` the output keeps the exact extension spelling of
-  the source (`IMG_0001.JPG` stays `.JPG`).
-- If two sources would produce the same output name (`logo.jpg` and `logo.png`
-  both converted to WebP), the later one gets the source extension appended:
-  `logo.webp` and `logo-png.webp`. The JSON report notes the rename.
-- With `--in-place` and a format change, `photo.jpg` gets a sibling
-  `photo.webp`; the original is **not** deleted.
+- Hidden files and folders (names starting with `.`) and `node_modules` are skipped.
+- If `--out` is inside the input folder, it is excluded from the scan, so running twice does not re-compress your output.
+- With `--format original` the output keeps the exact extension spelling of the source (`IMG_0001.JPG` stays `.JPG`).
+- If two sources would produce the same output name (`logo.jpg` and `logo.png` both converted to WebP), the later one gets the source extension appended: `logo.webp` and `logo-png.webp`. The JSON report notes the rename.
+- With `--in-place` and a format change, `photo.jpg` gets a sibling `photo.webp`; the original is **not** deleted.
 
 ## Recipes
 
-**Shopify product photos.** Shopify's CDN serves resized copies to the
-storefront, so the main win here is faster uploads, a lighter admin and no
-GPS data in public files. 2048 px is plenty for zoom on most themes:
+**Shopify product photos.** Shopify's CDN serves resized copies to the storefront, so the main win here is faster uploads, a lighter admin and no GPS data in public files. 2048 px is plenty for zoom on most themes:
 
 ```bash
 bio ./product-photos --format webp --max-width 2048 --max-height 2048
 ```
 
-**WordPress / WooCommerce media library.** WordPress creates its own
-thumbnail sizes from whatever you upload and, since 5.3, scales anything over
-2560 px down anyway. Doing that before upload saves bandwidth and server CPU:
+**WordPress / WooCommerce media library.** WordPress creates its own thumbnail sizes from whatever you upload and, since 5.3, scales anything over 2560 px down anyway. Doing that before upload saves bandwidth and server CPU:
 
 ```bash
 bio ./uploads --max-width 2560 --max-height 2560 --quality 82 --skip-larger
 ```
 
-**Square images for marketplaces** (Daraz, Amazon, Etsy, Facebook/Instagram
-shops), white background, JPEG:
+**Square images for marketplaces** (Daraz, Amazon, Etsy, Facebook/Instagram shops), white background, JPEG:
 
 ```bash
 bio ./listing-photos --square 1000 --format jpeg --quality 85 --out ./listing-1000
@@ -265,9 +225,7 @@ bio ./assets --format webp --json > image-report.json || echo "some images faile
 
 ## JSON report
 
-`--json` prints one JSON document on stdout. Paths inside `files` are relative
-to the input/output folders and always use forward slashes; `input` and
-`output` are absolute.
+`--json` prints one JSON document on stdout. Paths inside `files` are relative to the input/output folders and always use forward slashes; `input` and `output` are absolute.
 
 ```bash
 bio product-photos/mugs/mug-white.png --dry-run --json -f avif
@@ -317,10 +275,7 @@ bio product-photos/mugs/mug-white.png --dry-run --json -f avif
 }
 ```
 
-Per-file fields: `status` is `optimized`, `kept`, `skipped` or `failed`;
-`before`/`after` are bytes; `kept` and `skipped` records have a `reason`,
-`failed` records an `error`, renamed records a `note`. `totals.before` and
-`totals.after` only count `optimized` and `kept` files.
+Per-file fields: `status` is `optimized`, `kept`, `skipped` or `failed`; `before`/`after` are bytes; `kept` and `skipped` records have a `reason`, `failed` records an `error`, renamed records a `note`. `totals.before` and `totals.after` only count `optimized` and `kept` files.
 
 ## Exit codes
 
@@ -333,8 +288,7 @@ Per-file fields: `status` is `optimized`, `kept`, `skipped` or `failed`;
 
 ## Library use
 
-The CLI is a thin wrapper around an `optimize()` function. Add the package to
-a project with `npm install github:asimcreative/bulk-image-optimizer`, then:
+The CLI is a thin wrapper around an `optimize()` function. Add the package to a project with `npm install github:asimcreative/bulk-image-optimizer`, then:
 
 ```js
 import { optimize } from 'bulk-image-optimizer';
@@ -346,43 +300,25 @@ const report = await optimize(
 console.log(report.totals.savedPercent);
 ```
 
-Options use the camelCase names of the CLI flags (`maxWidth`, `dryRun`,
-`inPlace`, `yes`, `includeGif`, `strip: false` for `--no-strip`). Invalid
-options throw a `UsageError`. The lower-level `transform(buffer, options)`
-is exported too if you want the pipeline for a single buffer.
+Options use the camelCase names of the CLI flags (`maxWidth`, `dryRun`, `inPlace`, `yes`, `includeGif`, `strip: false` for `--no-strip`). Invalid options throw a `UsageError`. The lower-level `transform(buffer, options)` is exported too if you want the pipeline for a single buffer.
 
 ## Troubleshooting
 
-**`Error: --in-place overwrites your original files; add --yes to confirm`**
-This is deliberate. Add `--yes`, or use `--dry-run` to see what would happen.
+**`Error: --in-place overwrites your original files; add --yes to confirm`** This is deliberate. Add `--yes`, or use `--dry-run` to see what would happen.
 
-**`FAIL photo.jpg  Input buffer contains unsupported image format`**
-The file is not really an image of that type (a renamed HEIC from an iPhone,
-an HTML error page saved as `.jpg`, a zero-byte download). Open it in an image
-viewer; re-export or re-download it.
+**`FAIL photo.jpg  Input buffer contains unsupported image format`** The file is not really an image of that type (a renamed HEIC from an iPhone, an HTML error page saved as `.jpg`, a zero-byte download). Open it in an image viewer; re-export or re-download it.
 
-**HEIC photos from an iPhone are not picked up.** Only `.jpg`, `.jpeg`,
-`.png`, `.webp`, `.avif` (and `.gif` with `--include-gif`) are scanned. Set
-the iPhone camera to "Most Compatible" or export as JPEG first.
+**HEIC photos from an iPhone are not picked up.** Only `.jpg`, `.jpeg`, `.png`, `.webp`, `.avif` (and `.gif` with `--include-gif`) are scanned. Set the iPhone camera to "Most Compatible" or export as JPEG first.
 
-**A file got bigger.** Images that were already compressed (or tiny PNG icons)
-can grow when re-encoded, especially at high `--quality`. Use `--skip-larger`.
+**A file got bigger.** Images that were already compressed (or tiny PNG icons) can grow when re-encoded, especially at high `--quality`. Use `--skip-larger`.
 
-**Colours look different after `--strip`.** Images with an embedded non-sRGB
-profile (Adobe RGB, Display P3) are converted to sRGB when metadata is
-stripped. That is what browsers expect. Use `--no-strip` to keep the profile.
+**Colours look different after `--strip`.** Images with an embedded non-sRGB profile (Adobe RGB, Display P3) are converted to sRGB when metadata is stripped. That is what browsers expect. Use `--no-strip` to keep the profile.
 
-**`Something went wrong installing the "sharp" module`.** sharp downloads a
-platform-specific binary at install time. Make sure you are on Node 20.9+,
-then reinstall: `npm install --include=optional sharp`. See the
-[sharp installation guide](https://sharp.pixelplumbing.com/install).
+**`Something went wrong installing the "sharp" module`.** sharp downloads a platform-specific binary at install time. Make sure you are on Node 20.9+, then reinstall: `npm install --include=optional sharp`. See the [sharp installation guide](https://sharp.pixelplumbing.com/install).
 
-**The run uses too much memory on a small VPS.** Lower `--concurrency` to 1
-or 2. Very large panoramas are decoded fully in memory.
+**The run uses too much memory on a small VPS.** Lower `--concurrency` to 1 or 2. Very large panoramas are decoded fully in memory.
 
-**My output folder is inside the input and old outputs were processed.**
-Only the folder passed as `--out` is excluded. If you have older output
-folders inside the input, move them out or delete them.
+**My output folder is inside the input and old outputs were processed.** Only the folder passed as `--out` is excluded. If you have older output folders inside the input, move them out or delete them.
 
 ## Development
 
@@ -391,11 +327,8 @@ npm install
 npm test
 ```
 
-Tests use the built-in `node --test` runner. They create small images with
-sharp in a temporary folder at test time, so there are no binary fixtures in
-the repository.
+Tests use the built-in `node --test` runner. They create small images with sharp in a temporary folder at test time, so there are no binary fixtures in the repository.
 
 ## License
 
-[MIT](LICENSE) © 2026 Muhammad Asim Saleem. Built by
-[Muhammad Asim Saleem](https://www.asimsaleem.dev).
+[MIT](LICENSE) © 2026 Muhammad Asim Saleem. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).

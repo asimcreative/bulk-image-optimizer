@@ -193,6 +193,26 @@ test('planOutputs keeps the original extension spelling for format original', ()
   assert.equal(plan[1].outputRelative, path.join('sub', 'b.Png'));
 });
 
+test('planOutputs never maps two sources to the same output, even after renaming', () => {
+  const plan = planOutputs(
+    [
+      { absolute: '/x/logo-png.webp', relative: 'logo-png.webp' },
+      { absolute: '/x/logo.jpg', relative: 'logo.jpg' },
+      { absolute: '/x/logo.png', relative: 'logo.png' },
+      { absolute: '/x/a.JPG', relative: 'a.JPG' },
+      { absolute: '/x/a.Jpg', relative: 'a.Jpg' },
+      { absolute: '/x/a.jpg', relative: 'a.jpg' },
+    ],
+    { format: 'webp', suffix: '' },
+  );
+  assert.deepEqual(
+    plan.map((p) => p.outputRelative),
+    ['logo-png.webp', 'logo.webp', 'logo-png-2.webp', 'a.webp', 'a-jpg.webp', 'a-jpg-2.webp'],
+  );
+  const lower = plan.map((p) => p.outputRelative.toLowerCase());
+  assert.equal(new Set(lower).size, lower.length);
+});
+
 test('in-place requires confirmation and overwrites same-name files', async (t) => {
   const root = await tempDir(t);
   const input = path.join(root, 'in');

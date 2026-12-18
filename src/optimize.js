@@ -35,7 +35,12 @@ export function planOutputs(files, { format, suffix }) {
     let note;
     const clash = taken.get(rel.toLowerCase());
     if (clash) {
-      rel = path.join(dir, `${base}-${srcExt.slice(1).toLowerCase()}${suffix}${ext}`);
+      // The renamed path can itself be taken (an existing "logo-png.webp",
+      // or "a.JPG", "a.Jpg" and "a.jpg" on a case-sensitive disk), so add a
+      // counter until it is free instead of overwriting another output.
+      const stem = `${base}-${srcExt.slice(1).toLowerCase()}`;
+      rel = path.join(dir, `${stem}${suffix}${ext}`);
+      for (let n = 2; taken.has(rel.toLowerCase()); n++) rel = path.join(dir, `${stem}-${n}${suffix}${ext}`);
       note = `renamed to avoid a name clash with the output of ${clash}`;
     }
     taken.set(rel.toLowerCase(), file.relative);

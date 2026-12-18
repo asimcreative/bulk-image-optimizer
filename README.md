@@ -174,7 +174,7 @@ Other rules worth knowing:
 - Hidden files and folders (names starting with `.`) and `node_modules` are skipped.
 - If `--out` is inside the input folder, it is excluded from the scan, so running twice does not re-compress your output.
 - With `--format original` the output keeps the exact extension spelling of the source (`IMG_0001.JPG` stays `.JPG`).
-- If two sources would produce the same output name (`logo.jpg` and `logo.png` both converted to WebP), the later one gets the source extension appended: `logo.webp` and `logo-png.webp`. The JSON report notes the rename.
+- If two sources would produce the same output name (`logo.jpg` and `logo.png` both converted to WebP), the later one gets the source extension appended: `logo.webp` and `logo-png.webp`. If that name is taken too, a counter is added (`logo-png-2.webp`), so no output ever overwrites another. The JSON report notes the rename.
 - With `--in-place` and a format change, `photo.jpg` gets a sibling `photo.webp`; the original is **not** deleted.
 
 ## Recipes

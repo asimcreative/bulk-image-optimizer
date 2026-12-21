@@ -19,9 +19,12 @@ export function defaultOutputDir(input, isFile) {
  * file. Two sources that would map to the same name (e.g. logo.png and
  * logo.jpg both converted to WebP) are disambiguated by adding the source
  * extension: logo.jpg -> logo.webp, logo.png -> logo-png.webp.
+ *
+ * With `inPlace` the sources themselves are taken names, so converting
+ * logo.jpg never replaces a logo.webp that is a different source image.
  */
-export function planOutputs(files, { format, suffix }) {
-  const taken = new Map();
+export function planOutputs(files, { format, suffix, inPlace = false }) {
+  const taken = new Map(inPlace ? files.map((f) => [f.relative.toLowerCase(), f.relative]) : []);
   const jobs = files.map((file) => {
     const srcExt = path.extname(file.relative);
     const dir = path.dirname(file.relative);
@@ -34,14 +37,15 @@ export function planOutputs(files, { format, suffix }) {
     let rel = path.join(dir, `${base}${suffix}${ext}`);
     let note;
     const clash = taken.get(rel.toLowerCase());
-    if (clash) {
+    if (clash && clash !== file.relative && !(inPlace && rel === file.relative)) {
       // The renamed path can itself be taken (an existing "logo-png.webp",
       // or "a.JPG", "a.Jpg" and "a.jpg" on a case-sensitive disk), so add a
       // counter until it is free instead of overwriting another output.
       const stem = `${base}-${srcExt.slice(1).toLowerCase()}`;
+      const owner = clash.toLowerCase() === rel.toLowerCase() ? clash : `the output of ${clash}`;
       rel = path.join(dir, `${stem}${suffix}${ext}`);
       for (let n = 2; taken.has(rel.toLowerCase()); n++) rel = path.join(dir, `${stem}-${n}${suffix}${ext}`);
-      note = `renamed to avoid a name clash with the output of ${clash}`;
+      note = `renamed to avoid a name clash with ${owner}`;
     }
     taken.set(rel.toLowerCase(), file.relative);
     return { ...file, format: target, outputRelative: rel, note };

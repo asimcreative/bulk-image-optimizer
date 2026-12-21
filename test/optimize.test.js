@@ -254,6 +254,31 @@ test('in-place with a format change writes a sibling and keeps the original', as
   assert.deepEqual(await listFiles(input), ['a.png', 'a.webp']);
 });
 
+test('in-place never replaces a different source image with a converted one', async (t) => {
+  const root = await tempDir(t);
+  const input = path.join(root, 'in');
+  await makeImage(path.join(input, 'logo.jpg'), { width: 300, height: 300, noise: true });
+  await makeImage(path.join(input, 'logo.webp'), { width: 200, height: 200, noise: true });
+  const report = await optimize({ input, inPlace: true, yes: true, format: 'webp' });
+
+  assert.deepEqual(
+    report.files.map((f) => [f.source, f.output, f.note]),
+    [
+      ['logo.jpg', 'logo-jpg.webp', 'renamed to avoid a name clash with logo.webp'],
+      ['logo.webp', 'logo.webp', undefined],
+    ],
+  );
+  assert.deepEqual(await listFiles(input), ['logo-jpg.webp', 'logo.jpg', 'logo.webp']);
+  assert.equal((await meta(path.join(input, 'logo.webp'))).width, 200);
+  assert.equal((await meta(path.join(input, 'logo-jpg.webp'))).width, 300);
+});
+
+test('planOutputs overwrites each file with itself in place, also when names differ only in case', () => {
+  const files = ['a.JPG', 'a.jpg'].map((relative) => ({ absolute: `/x/${relative}`, relative }));
+  const plan = planOutputs(files, { format: 'original', suffix: '', inPlace: true });
+  assert.deepEqual(plan.map((p) => p.outputRelative), ['a.JPG', 'a.jpg']);
+});
+
 test('usage errors are raised for bad input', async (t) => {
   const root = await tempDir(t);
   await assert.rejects(optimize({ input: path.join(root, 'missing') }), /Input not found/);

@@ -1,6 +1,6 @@
 {
   "name": "bulk-image-optimizer",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Batch-compress, resize and convert product and blog images (WebP, AVIF, JPEG, PNG) before uploading to Shopify or WordPress.",
   "type": "module",
   "main": "src/index.js",

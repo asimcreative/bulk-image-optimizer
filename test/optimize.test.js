@@ -121,6 +121,26 @@ test('skip-larger with a format change copies the original under its own extensi
   assert.deepEqual(await listFiles(out), ['noisy.jpg']);
 });
 
+test('skip-larger never copies a kept original over the output of another file', async (t) => {
+  const root = await tempDir(t);
+  const input = path.join(root, 'in');
+  await makeImage(path.join(input, 'logo.jpg'), { width: 300, height: 300, noise: true, quality: 95 });
+  const kept = await makeImage(path.join(input, 'logo.webp'), { width: 200, height: 200, noise: true, quality: 5 });
+  const out = path.join(root, 'out');
+  const report = await optimize({ input, out, format: 'webp', skipLarger: true });
+
+  assert.deepEqual(
+    report.files.map((f) => [f.source, f.status, f.output]),
+    [
+      ['logo.jpg', 'optimized', 'logo.webp'],
+      ['logo.webp', 'kept', 'logo-webp.webp'],
+    ],
+  );
+  assert.deepEqual(await listFiles(out), ['logo-webp.webp', 'logo.webp']);
+  assert.equal((await meta(path.join(out, 'logo.webp'))).width, 300);
+  assert.deepEqual(await readFile(path.join(out, 'logo-webp.webp')), await readFile(kept));
+});
+
 test('suffix is added before the extension', async (t) => {
   const { input } = await fixture(t);
   const out = path.join(input, '..', 'suffixed');

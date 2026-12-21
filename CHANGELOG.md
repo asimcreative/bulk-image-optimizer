@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - Two sources could still be written to the same output file when the renamed name was itself taken, for example `logo-png.webp`, `logo.jpg` and `logo.png` converted to WebP, or `a.JPG`, `a.Jpg` and `a.jpg` on a case-sensitive disk. A counter is now added (`logo-png-2.webp`) until the name is free.
+- `--skip-larger` with `--format` could lose an image: a kept original was copied to its own name even when that name was already the output of another file. With `--format webp`, a kept `logo.webp` replaced the `logo.webp` made from `logo.jpg` while the report listed both. The kept file is now copied as `logo-webp.webp`.
 
 ## 1.0.2 - 2026-12-17
 

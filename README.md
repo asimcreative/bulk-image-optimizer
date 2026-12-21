@@ -65,7 +65,7 @@ npm install -g github:asimcreative/bulk-image-optimizer
 bio ./product-photos --format webp
 ```
 
-Add a tag to pin a release, for example `npm install -g github:asimcreative/bulk-image-optimizer#v1.0.2`.
+Add a tag to pin a release, for example `npm install -g github:asimcreative/bulk-image-optimizer#v1.0.3`.
 
 From a clone of this repository:
 

@@ -22,7 +22,7 @@ export function defaultOutputDir(input, isFile) {
  */
 export function planOutputs(files, { format, suffix }) {
   const taken = new Map();
-  return files.map((file) => {
+  const jobs = files.map((file) => {
     const srcExt = path.extname(file.relative);
     const dir = path.dirname(file.relative);
     const base = path.basename(file.relative, srcExt);
@@ -44,8 +44,30 @@ export function planOutputs(files, { format, suffix }) {
       note = `renamed to avoid a name clash with the output of ${clash}`;
     }
     taken.set(rel.toLowerCase(), file.relative);
-    return { ...file, format: target, outputRelative: rel, keptRelative: path.join(dir, `${base}${suffix}${srcExt}`), note };
+    return { ...file, format: target, outputRelative: rel, note };
   });
+  for (const job of jobs) job.keptRelative = planKept(job, taken, suffix);
+  return jobs;
+}
+
+/**
+ * Path used when --skip-larger copies the original instead of the encoded
+ * file. It keeps the source extension, so it can be the output name of
+ * another source: with --format webp, a kept "logo.webp" must not replace
+ * the "logo.webp" made from logo.jpg.
+ */
+function planKept(job, taken, suffix) {
+  const srcExt = path.extname(job.relative);
+  const dir = path.dirname(job.relative);
+  const base = path.basename(job.relative, srcExt);
+  const stem = `${base}-${srcExt.slice(1).toLowerCase()}`;
+  const isFree = (rel) => (taken.get(rel.toLowerCase()) ?? job.relative) === job.relative;
+
+  let rel = path.join(dir, `${base}${suffix}${srcExt}`);
+  if (!isFree(rel)) rel = path.join(dir, `${stem}${suffix}${srcExt}`);
+  for (let n = 2; !isFree(rel); n++) rel = path.join(dir, `${stem}-${n}${suffix}${srcExt}`);
+  taken.set(rel.toLowerCase(), job.relative);
+  return rel;
 }
 
 async function writeAtomic(dest, data) {

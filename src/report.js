@@ -9,6 +9,11 @@ export function formatBytes(bytes) {
     n /= 1024;
     i += 1;
   }
+  // 1023.6 KB would print as 1024 KB: move up to the next unit instead.
+  if (i > 0 && i < units.length - 1 && Number(n.toFixed(n >= 100 ? 0 : 1)) >= 1024) {
+    n /= 1024;
+    i += 1;
+  }
   return `${sign}${i === 0 ? n : n.toFixed(n >= 100 ? 0 : 1)} ${units[i]}`;
 }
 

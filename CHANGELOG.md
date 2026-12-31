@@ -10,6 +10,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## 1.0.3 - 2026-12-21
 
+Published to npm as `@asimcreative/bulk-image-optimizer`.
+
 ### Fixed
 
 - Two sources could still be written to the same output file when the renamed name was itself taken, for example `logo-png.webp`, `logo.jpg` and `logo.png` converted to WebP, or `a.JPG`, `a.Jpg` and `a.jpg` on a case-sensitive disk. A counter is now added (`logo-png-2.webp`) until the name is free.

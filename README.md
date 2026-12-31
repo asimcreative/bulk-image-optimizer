@@ -3,10 +3,10 @@
 Bulk Image Optimizer is a free, open-source Node.js command-line tool for Shopify, WordPress and WooCommerce store owners and developers that batch-compresses, resizes and converts whole folders of product and blog images (WebP, AVIF, JPEG, PNG) before upload. One command, a mirrored output folder, originals untouched. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
 ```bash
-npx github:asimcreative/bulk-image-optimizer ./product-photos --format webp
+npx @asimcreative/bulk-image-optimizer ./product-photos --format webp
 ```
 
-[![CI](https://github.com/asimcreative/bulk-image-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/bulk-image-optimizer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Node.js 20.9+](https://img.shields.io/badge/node-%3E%3D20.9-339933?logo=node.js&logoColor=white) ![Powered by sharp](https://img.shields.io/badge/powered%20by-sharp-99CC00)
+[![CI](https://github.com/asimcreative/bulk-image-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/bulk-image-optimizer/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@asimcreative/bulk-image-optimizer.svg)](https://www.npmjs.com/package/@asimcreative/bulk-image-optimizer) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Node.js 20.9+](https://img.shields.io/badge/node-%3E%3D20.9-339933?logo=node.js&logoColor=white) ![Powered by sharp](https://img.shields.io/badge/powered%20by-sharp-99CC00)
 
 Phone photos straight out of a camera roll are 3-6 MB each, 4000 px wide, carry GPS coordinates in their EXIF data and are sometimes sideways. Uploading a folder of them to a store slows down the admin, wastes storage on WordPress hosting and ships location data to the public. This tool fixes the whole folder before upload.
 
@@ -50,22 +50,20 @@ One runtime dependency: [sharp](https://sharp.pixelplumbing.com/) (libvips).
 
 ## Install
 
-Not on npm yet, so npm installs it straight from GitHub.
-
 Run it without installing:
 
 ```bash
-npx github:asimcreative/bulk-image-optimizer ./product-photos --format webp
+npx @asimcreative/bulk-image-optimizer ./product-photos --format webp
 ```
 
 Or install it globally to get the `bulk-image-optimizer` command and its short alias `bio`:
 
 ```bash
-npm install -g github:asimcreative/bulk-image-optimizer
+npm install -g @asimcreative/bulk-image-optimizer
 bio ./product-photos --format webp
 ```
 
-Add a tag to pin a release, for example `npm install -g github:asimcreative/bulk-image-optimizer#v1.0.3`.
+Add a version to pin a release, for example `npm install -g @asimcreative/bulk-image-optimizer@1.0.3`.
 
 From a clone of this repository:
 
@@ -294,10 +292,10 @@ Per-file fields: `status` is `optimized`, `kept`, `skipped` or `failed`; `before
 
 ## Library use
 
-The CLI is a thin wrapper around an `optimize()` function. Add the package to a project with `npm install github:asimcreative/bulk-image-optimizer`, then:
+The CLI is a thin wrapper around an `optimize()` function. Add the package to a project with `npm install @asimcreative/bulk-image-optimizer`, then:
 
 ```js
-import { optimize } from 'bulk-image-optimizer';
+import { optimize } from '@asimcreative/bulk-image-optimizer';
 
 const report = await optimize(
   { input: './product-photos', format: 'webp', maxWidth: 2048, skipLarger: true },

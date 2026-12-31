@@ -1,11 +1,12 @@
 {
-  "name": "bulk-image-optimizer",
+  "name": "@asimcreative/bulk-image-optimizer",
   "version": "1.0.3",
   "description": "Batch-compress, resize and convert product and blog images (WebP, AVIF, JPEG, PNG) before uploading to Shopify or WordPress.",
   "type": "module",
   "main": "src/index.js",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
   },
   "bin": {
     "bulk-image-optimizer": "bin/cli.js",
@@ -33,7 +34,10 @@
     "woocommerce",
     "cli"
   ],
-  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "author": {
+    "name": "Muhammad Asim Saleem",
+    "url": "https://www.asimsaleem.dev"
+  },
   "license": "MIT",
   "homepage": "https://github.com/asimcreative/bulk-image-optimizer#readme",
   "repository": {
@@ -45,6 +49,9 @@
   },
   "engines": {
     "node": ">=20.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "sharp": "^0.35.6"

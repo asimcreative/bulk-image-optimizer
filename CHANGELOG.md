@@ -2,15 +2,15 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.4 - 2026-12-31
+
+Published to npm as `@asimcreative/bulk-image-optimizer`.
 
 ### Fixed
 
 - Sizes just under the next unit, such as 1,048,575 bytes, showed as `1024 KB` in the report. They now show as `1.0 MB`, also for negative savings.
 
 ## 1.0.3 - 2026-12-21
-
-Published to npm as `@asimcreative/bulk-image-optimizer`.
 
 ### Fixed
 

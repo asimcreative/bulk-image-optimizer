@@ -63,7 +63,7 @@ npm install -g @asimcreative/bulk-image-optimizer
 bio ./product-photos --format webp
 ```
 
-Add a version to pin a release, for example `npm install -g @asimcreative/bulk-image-optimizer@1.0.4`.
+Add a version to pin a release, for example `npm install -g @asimcreative/bulk-image-optimizer@1.0.5`.
 
 From a clone of this repository:
 

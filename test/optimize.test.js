@@ -289,6 +289,22 @@ test('usage errors are raised for bad input', async (t) => {
   await assert.rejects(optimize({ input: root, square: 100, background: 'not-a-colour' }), /background/);
 });
 
+test('an --out that is another name for the input folder is refused', async (t) => {
+  const { symlink, readFile } = await import('node:fs/promises');
+  const root = await tempDir(t);
+  const input = path.join(root, 'photos');
+  const source = await makeImage(path.join(input, 'a.jpg'), { width: 40, height: 40, noise: true });
+  const original = await readFile(source);
+  // A junction needs no extra rights on Windows; elsewhere the type is ignored.
+  const alias = path.join(root, 'alias');
+  await symlink(input, alias, 'junction');
+
+  const refused = /output folder is the input folder/;
+  await assert.rejects(optimize({ input, out: alias, quality: 10 }), refused);
+  await assert.rejects(optimize({ input: source, out: alias, quality: 10 }), refused);
+  assert.deepEqual(await readFile(source), original, 'the original is untouched');
+});
+
 test('an empty folder produces an empty report', async (t) => {
   const root = await tempDir(t);
   const report = await optimize({ input: root, out: path.join(root, '..', `${path.basename(root)}-o`) });

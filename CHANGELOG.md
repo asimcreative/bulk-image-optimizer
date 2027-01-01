@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `--out` could name the input folder in another way, such as `--out ./Photos` for `./photos` on Windows and macOS, or a symlink to it. The originals were then overwritten without `--in-place --yes`. Such an output folder is now refused.
+
 ## 1.0.5 - 2026-12-31
 
 Published from GitHub Actions with npm provenance, so npm shows where and how this version was built.

@@ -112,6 +112,17 @@ export async function mapPool(items, limit, worker) {
   return results;
 }
 
+/**
+ * True when both paths lead to one folder, even if they are spelled
+ * differently: "Photos" and "photos" on a case-insensitive disk, or a symlink.
+ */
+async function isSameFolder(a, b) {
+  if (path.resolve(a) === path.resolve(b)) return true;
+  const identify = (p) => stat(p, { bigint: true }).catch(() => null);
+  const [x, y] = await Promise.all([identify(a), identify(b)]);
+  return Boolean(x && y) && x.dev === y.dev && x.ino === y.ino;
+}
+
 /** Report paths always use forward slashes, whatever the platform. */
 const toPosix = (p) => (p == null ? p : p.split(path.sep).join('/'));
 
@@ -192,7 +203,7 @@ export async function optimize(options, hooks = {}) {
 
   const root = isFile ? path.dirname(opts.input) : opts.input;
   const outRoot = opts.inPlace ? root : (opts.out ?? defaultOutputDir(opts.input, isFile));
-  if (!opts.inPlace && path.resolve(outRoot) === path.resolve(root)) {
+  if (!opts.inPlace && (await isSameFolder(outRoot, root))) {
     throw new UsageError('The output folder is the input folder; choose another --out or use --in-place --yes');
   }
   if (opts.background !== '#ffffff') {
